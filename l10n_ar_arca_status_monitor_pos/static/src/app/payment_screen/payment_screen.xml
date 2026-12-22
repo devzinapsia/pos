@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="l10n_ar_arca_status_monitor_pos.ArcaPaymentWarning">
-        <div t-if="arcaPaymentWarning" role="alert"
+        <div t-if="this.arcaPaymentWarning" role="alert"
             class="o_arca_payment_warning alert d-flex gap-2 align-items-start mb-0 w-100"
-            t-att-class="'alert-' + arcaPaymentWarning.level">
-            <i class="fa fa-exclamation-circle mt-1" aria-hidden="true"/>
-            <div t-esc="arcaPaymentWarning.message"/>
+            t-att-class="'alert-' + this.arcaPaymentWarning.level">
+            <i class="oi mt-1" data-icon="error" aria-hidden="true"/>
+            <div t-out="this.arcaPaymentWarning.message"/>
         </div>
     </t>
 
@@ -14,7 +14,7 @@
         <xpath expr="(//PaymentScreenStatus)[1]" position="after">
             <t t-call="l10n_ar_arca_status_monitor_pos.ArcaPaymentWarning"/>
         </xpath>
-        <!-- Large screens: Odoo 19 puts Validate at the bottom of the left
+        <!-- Large screens: Odoo puts Validate at the bottom of the left
              column; the warning goes at the bottom of the main column,
              where the order total and payments are. -->
         <xpath expr="//div[hasclass('center-content')]" position="inside">

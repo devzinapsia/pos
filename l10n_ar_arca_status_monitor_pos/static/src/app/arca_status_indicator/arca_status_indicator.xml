@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="l10n_ar_arca_status_monitor_pos.ArcaStatusIndicator">
-        <button t-if="status and status.visible" type="button"
-            class="btn btn-lg lh-lg h-100" t-att-class="pillClass"
-            t-att-title="status.label" t-on-click="onClick">
-            <span t-attf-class="o_arca_status_dot o_arca_status_{{ status.state }}"/>
-            <span t-if="!ui.isSmall" t-esc="status.label"/>
+        <button t-if="this.status and this.status.visible" type="button"
+            class="btn btn-lg lh-lg h-100" t-att-class="this.pillClass"
+            t-att-title="this.status.label" t-on-click="() => this.onClick()">
+            <span t-attf-class="o_arca_status_dot o_arca_status_{{ this.status.state }}"/>
+            <span t-if="!this.ui.isSmall" t-out="this.status.label"/>
         </button>
     </t>
 
     <t t-name="l10n_ar_arca_status_monitor_pos.ArcaStatusDialog">
-        <Dialog title="arca.status.title" size="'md'" bodyClass="'p-0'">
-            <ArcaStatusPanel status="arca.status" checking="arca.checking" onCheckNow="props.onCheckNow" showHeader="false"/>
+        <Dialog title="this.props.arcaState.status.title" size="'md'" bodyClass="'p-0'">
+            <ArcaStatusPanel status="this.props.arcaState.status" checking="this.props.arcaState.checking" onCheckNow="this.props.onCheckNow" showHeader="false"/>
             <t t-set-slot="footer">
-                <button type="button" class="btn btn-primary" t-on-click="() => props.close()">Close</button>
+                <button type="button" class="btn btn-primary" t-on-click="() => this.props.close()">Close</button>
             </t>
         </Dialog>
     </t>

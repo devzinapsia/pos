@@ -22,7 +22,7 @@ class PosConfig(models.Model):
         except Exception:  # noqa: BLE001 - the POS must open no matter what
             _logger.warning("Could not load the ARCA status for the POS.", exc_info=True)
             record["_arca_status"] = {"visible": False}
-        record["_arca_invoice_service"] = config.invoice_journal_id.sudo().l10n_ar_afip_ws or False
+        record["_arca_invoice_service"] = config.journal_id.sudo().l10n_ar_afip_ws or False
         # Adhoc's pos_ux lets a session invoice later ("invoicing
         # contingency"); mention it in the warning only when it exists.
         record["_arca_has_invoice_contingency"] = "invoice_contingency" in self.env["pos.session"]._fields

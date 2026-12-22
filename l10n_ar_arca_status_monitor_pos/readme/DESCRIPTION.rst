@@ -22,3 +22,5 @@ invoice and invoice them later.
 
 There is no extra banner: the indicator and the payment screen warning are
 the only two elements.
+
+This version of the module is for Odoo 20.0.

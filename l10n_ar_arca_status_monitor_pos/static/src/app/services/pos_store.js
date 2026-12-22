@@ -1,4 +1,4 @@
-import { reactive } from "@odoo/owl";
+import { proxy } from "@odoo/owl";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { patch } from "@web/core/utils/patch";
 
@@ -10,7 +10,7 @@ patch(PosStore.prototype, {
     async afterProcessServerData() {
         // Initial status comes with the session data; later updates come
         // through the bus. Offline, the last known status simply stays.
-        this.arcaState = reactive({
+        this.arcaState = proxy({
             status: this.config._arca_status || { visible: false },
             checking: Boolean(this.config._arca_status?.checking),
         });

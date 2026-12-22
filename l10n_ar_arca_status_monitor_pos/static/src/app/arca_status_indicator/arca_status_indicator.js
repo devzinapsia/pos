@@ -1,4 +1,4 @@
-import { Component, useState } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { useService } from "@web/core/utils/hooks";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
@@ -9,15 +9,12 @@ import { ArcaStatusPanel } from "@l10n_ar_arca_status_monitor/components/arca_st
 export class ArcaStatusDialog extends Component {
     static template = "l10n_ar_arca_status_monitor_pos.ArcaStatusDialog";
     static components = { Dialog, ArcaStatusPanel };
-    static props = {
-        arcaState: Object,
-        onCheckNow: Function,
-        close: Function,
-    };
-
-    setup() {
-        this.arca = useState(this.props.arcaState);
-    }
+    props = useProps({
+        // Reactive state of the POS store: { status, checking }.
+        arcaState: t.object(),
+        onCheckNow: t.function(),
+        close: t.function(),
+    });
 }
 
 /**
@@ -26,7 +23,6 @@ export class ArcaStatusDialog extends Component {
  */
 export class ArcaStatusIndicator extends Component {
     static template = "l10n_ar_arca_status_monitor_pos.ArcaStatusIndicator";
-    static props = {};
 
     setup() {
         this.pos = usePos();

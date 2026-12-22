@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_arca_service_status_pos_user,arca.service.status pos user,arca.service.status,point_of_sale.group_pos_user,r,
