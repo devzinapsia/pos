@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import _, models
-from odoo.addons.product.report.product_label_report import _prepare_data
 
 # Empirically, ~38 characters is about the longest product name that still
 # wraps into 2 lines at the label's normal 1.3em name font size, within its
@@ -22,16 +21,28 @@ class ReportProductLabelComandera(models.AbstractModel):
     _description = "Product Label Report - Comandera"
 
     def _get_report_values(self, docids, data):
-        # Reuse the same product/quantity/pricelist resolution the core Dymo
-        # label report uses, instead of re-implementing it.
-        values = _prepare_data(self.env, docids, data)
-        values["get_price_without_national_taxes"] = self._get_price_without_national_taxes
-        values["get_name_font_size_em"] = self._get_name_font_size_em
-        # Built in Python (like account.move does for the RG 5614/2024 tax
-        # summary) rather than left as inline QWeb text, so the label
-        # actually picks up the report's language translation.
-        values["national_tax_price_label"] = _("Amount without national taxes:")
-        return values
+        # The products, copies and prices are resolved by the core label
+        # wizard (see wizards/product_label_layout.py), instead of
+        # re-implementing it here.
+        labels = []
+        for label in data["labels"]:
+            model = "product.product" if label["comandera_is_variant"] else "product.template"
+            product = self.env[model].browse(int(label["comandera_product_id"]))
+            price = label["comandera_price"]
+            labels += int(label["copies"]) * [{
+                "name": product.display_name if product.is_product_variant else product.name,
+                "font_size_em": self._get_name_font_size_em(product),
+                "price": price,
+                "price_without_national_taxes": self._get_price_without_national_taxes(product, price),
+                "currency": self.env["res.currency"].browse(int(label["comandera_currency_id"])),
+            }]
+        return {
+            "labels": labels,
+            # Built in Python (like account.move does for the RG 5614/2024 tax
+            # summary) rather than left as inline QWeb text, so the label
+            # actually picks up the report's language translation.
+            "national_tax_price_label": _("Amount without national taxes:"),
+        }
 
     @staticmethod
     def _get_name_font_size_em(product):

@@ -65,6 +65,8 @@ restricted to a single company).
    changing how ``product.pricelist``/the core label reports resolve
    "final price" everywhere, which is out of scope for this module.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

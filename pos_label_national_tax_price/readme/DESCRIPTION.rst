@@ -54,3 +54,5 @@ restricted to a single company).
    printed price*, so it inherits the same gap. Fixing this would mean
    changing how ``product.pricelist``/the core label reports resolve
    "final price" everywhere, which is out of scope for this module.
+
+This version of the module is for Odoo 20.0.

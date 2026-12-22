@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The comandera label has no barcode and always shows the price: hide
+         the options it doesn't use, and keep the pricelist available. -->
+    <record id="product_label_layout_form" model="ir.ui.view">
+        <field name="name">product.label.layout.form.comandera</field>
+        <field name="model">product.label.layout</field>
+        <field name="inherit_id" ref="product.product_label_layout_form"/>
+        <field name="arch" type="xml">
+            <field name="barcode_format" position="attributes">
+                <attribute name="invisible" separator=" or " add="print_format == 'comandera_label'"/>
+            </field>
+            <field name="with_price" position="attributes">
+                <attribute name="invisible" separator=" or " add="print_format == 'comandera_label'"/>
+            </field>
+            <field name="pricelist_id" position="attributes">
+                <attribute name="invisible" separator=" and " add="(print_format != 'comandera_label')"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

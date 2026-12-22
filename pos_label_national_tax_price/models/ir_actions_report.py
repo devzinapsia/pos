@@ -16,7 +16,7 @@ class IrActionsReport(models.Model):
     def _render_qweb_pdf(self, report_ref, res_ids=None, data=None):
         report = self._get_report(report_ref)
         if report.report_name == COMANDERA_REPORT_NAME and data:
-            total_labels = sum(data.get("quantity_by_product", {}).values())
+            total_labels = sum(int(label["copies"]) for label in data.get("labels", []))
             self = self.with_context(pos_label_comandera_count=total_labels)
         return super(IrActionsReport, self)._render_qweb_pdf(report_ref, res_ids=res_ids, data=data)
 

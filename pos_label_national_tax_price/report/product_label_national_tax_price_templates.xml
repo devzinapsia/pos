@@ -20,56 +20,35 @@
         <t>
             <!-- The report body carries Bootstrap's "container" class AND
                  Odoo's own "o_body_html" class (11mm side padding, meant for
-                 real A4 print margins - see web/.../report.scss), plus
-                 .o_label_sheet forces "page-break-before: always" (meant for
-                 Dymo, where each label really is its own physical sticker).
-                 None of that applies to a single continuous roll page.
+                 real A4 print margins - see web/.../report.scss). None of
+                 that applies to a single continuous roll page.
                  "* { border/outline: none }" is a brute-force reset for a
                  stray border wkhtmltopdf's old WebKit render engine adds
                  to a plain <table> in some cases even with border:none set
                  directly on it - couldn't find an actual source rule for
-                 it in any stylesheet, so this covers it regardless. -->
+                 it in any stylesheet, so this covers it regardless.
+                 The label deliberately uses none of the core label classes
+                 (o_label_sheet, o_label_name...): since Odoo 20.0 they cut
+                 the product name to one line. -->
             <style>
-                .o_label_sheet { page-break-before: auto !important; }
                 body.container, body.o_body_html { padding-left: 0 !important; padding-right: 0 !important; max-width: none !important; margin: 0 !important; }
-                .o_label_sheet, .o_label_sheet * { border: none !important; outline: none !important; }
+                .o_comandera_label, .o_comandera_label * { border: none !important; outline: none !important; }
             </style>
-            <!-- Total per-label height (content + cut-guide row): must match
-                 LABEL_HEIGHT_MM in models/ir_actions_report.py. -->
-            <!-- overflow:visible pisa product/report_label_sheet.scss's
-                 div.o_label_full { overflow: hidden; } for the same reason
-                 as .o_label_sheet below: without it, a 3-line product name
-                 gets cramped/clipped against this box's own edge instead of
-                 spilling past it. -->
-            <t t-set="table_style" t-value="'width:100%;height:40mm;overflow:visible;'"/>
-            <t t-set="padding_page" t-value="'padding: 2mm 2mm 0 2mm'"/>
-            <t t-foreach="quantity.items()" t-as="barcode_and_qty_by_product">
-                <t t-set="product" t-value="barcode_and_qty_by_product[0]"/>
-                <t t-foreach="barcode_and_qty_by_product[1]" t-as="barcode_and_qty">
-                    <t t-foreach="range(barcode_and_qty[1])" t-as="qty">
-                        <t t-call="pos_label_national_tax_price.report_simple_label_comandera"/>
-                    </t>
-                </t>
+            <t t-foreach="labels" t-as="label">
+                <t t-call="pos_label_national_tax_price.report_simple_label_comandera"/>
             </t>
         </t>
     </template>
 
     <template id="report_simple_label_comandera">
-        <t t-set="label_currency" t-value="pricelist.currency_id or product.currency_id"/>
-        <t t-set="final_price" t-value="pricelist._get_product_price(product, 1, currency=label_currency)"/>
-        <t t-set="price_without_national_taxes" t-value="get_price_without_national_taxes(product, final_price)"/>
-        <!-- Explicit width/height/margin override product/report_label_sheet.scss's
-             hardcoded .o_label_dymo (57x32mm) / .o_label_sheet (210x297mm,
-             margin-left/right: -4mm) sizes, which would otherwise silently
-             cap this label narrower than the page, shift it left, and push
-             right-aligned content off-page. overflow:visible (that same
-             class also sets overflow:hidden) so a longer product name that
-             wraps to 3 lines spills past its row instead of getting
-             silently cut off. Bottom padding is 0 (see padding_page above)
-             so the cut-guide row below lands exactly at this label's true
-             40mm edge, with nothing printed after it. -->
-        <div class="o_label_sheet o_label_dymo" t-att-style="'width:100%;height:40mm;margin:0;overflow:visible;' + padding_page">
-            <div class="o_label_full" t-att-style="table_style">
+        <!-- Total per-label height (content + cut-guide row): must match
+             LABEL_HEIGHT_MM in models/ir_actions_report.py. overflow:visible
+             so a longer product name that wraps to 3 lines spills past its
+             row instead of getting silently cut off. Bottom padding is 0 so
+             the cut-guide row below lands exactly at this label's true 40mm
+             edge, with nothing printed after it. -->
+        <div class="o_comandera_label" style="width:100%;height:40mm;margin:0;overflow:visible;font-size:90%;padding:2mm 2mm 0 2mm;">
+            <div style="width:100%;height:40mm;margin:auto;padding:0;overflow:visible;">
                 <!-- No barcode: the client's real label doesn't carry one,
                      and the freed vertical space goes to a bigger product
                      name instead.
@@ -88,18 +67,15 @@
                      quirk. -->
                 <table style="width:100%;height:37mm;border-collapse:collapse;">
                     <tr><td style="vertical-align:middle;padding:0;">
-                        <div class="o_label_name" t-attf-style="line-height: 110%;background-color: transparent;font-size: {{ get_name_font_size_em(product) }}em;">
-                            <span t-if="product.is_product_variant" t-field="product.display_name"/>
-                            <span t-else="" t-field="product.name"/>
-                        </div>
-                        <div class="text-start" style="font-size: 0.7em;margin-top: 1mm;">
+                        <div t-out="label['name']" t-attf-style="height: 3em;overflow: hidden;padding: 2px 4px;line-height: 110%;font-size: {{ label['font_size_em'] }}em;"/>
+                        <div class="text-start" style="font-size: 0.7em;margin-top: 1mm;padding: 2px 4px;">
                             <span t-out="national_tax_price_label"/>
-                            <span t-out="price_without_national_taxes" style="margin-left: 2px;"
-                                  t-options="{'widget': 'monetary', 'display_currency': label_currency}"/>
+                            <span t-out="label['price_without_national_taxes']" style="margin-left: 2px;"
+                                  t-options="{'widget': 'monetary', 'display_currency': label['currency']}"/>
                         </div>
                         <div class="text-end" style="padding: 0 4px;">
-                            <strong class="o_label_price" t-out="final_price"
-                                    t-options="{'widget': 'monetary', 'display_currency': label_currency, 'label_price': True}"/>
+                            <strong style="font-size: 2em;" t-out="label['price']"
+                                    t-options="{'widget': 'monetary', 'display_currency': label['currency'], 'label_price': True}"/>
                         </div>
                     </td></tr>
                 </table>
@@ -112,7 +88,7 @@
                      clipped by overflow:hidden, so it reaches both edges
                      regardless of label width instead of floating in the
                      middle with blank margins. -->
-                <div style="width:100%;height:3mm;overflow:hidden;white-space:nowrap;text-align:left;font-size:0.6em;line-height:3mm;">.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.</div>
+                <div style="width:100%;height:3mm;padding:2px 4px;overflow:hidden;white-space:nowrap;text-align:left;font-size:0.6em;line-height:3mm;">.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.&#160;&#160;.</div>
             </div>
         </div>
     </template>
